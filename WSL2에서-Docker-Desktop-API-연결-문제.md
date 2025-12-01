@@ -95,6 +95,18 @@ https://learn.microsoft.com/ko-kr/windows/wsl/networking#mirrored-mode-networkin
 따라서 Docker Desktop이 'localhost'에만 포트를 개방할 경우, 외부 네트워크로 간주되는 WSL2에서는 해당 포트에 접근할 수 없음 
 Linux에서 Windows 네트워킹 앱 액세스를 하려면 호스트 컴퓨터의 IP 주소를 가져와야 함(docker desktop은 불가)
 
+### WSL2 네트워크 구조 (NAT vs Mirrored)
+#### NAT 모드 (기본값):
+[Microsoft 문서 참조](https://www.google.com/url?sa=E&q=https%3A%2F%2Flearn.microsoft.com%2Fko-kr%2Fwindows%2Fwsl%2Fnetworking)   
+WSL2가 고유한 IP를 가진 별도의 가상 네트워크 어댑터 사용.   
+Windows와 IP 대역이 다르므로 Windows의 localhost에 직접 접근 불가.   
+
+#### Mirrored 모드 (해결책):   
+WSL2가 Windows 호스트의 네트워크 인터페이스를 미러링함.   
+핵심: Windows의 Loopback(127.0.0.1) 주소를 공유하게 됨.   
+이로 인해 WSL2 내부에서 127.0.0.1 호출 시 Windows의 포트로 연결 가능.   
+
+
 
 ### 다른 해결 방법 및 시도
 #### 호스트 컴퓨터 IP
@@ -108,5 +120,14 @@ wsl 터미널에서 밑의 명령어를 실행
 #### Windows 포트 프록시
 `netsh interface portproxy add v4tov4 listenport=포트 connectaddress=타겟IP ...`   
 잘 되는 것을 확인, 영구적인 설정
+
+#### 그 외 위의 issue에서 제시된 해결책들
+- /etc/resolv.conf 파일 안의 nameserver 옆에 적힌 IP 사용
+- wsl1으로 롤백
+- 방화벽 해제
+- IPv6 비활성화
+- 부팅 시(/etc/wsl.conf의 [boot]) 스크립트를 실행해 127.0.0.1을 현재 Windows IP로 치환
+- .bashrc나 .zshenv에 스크립트를 넣어 WINDOWS_HOST_IP 같은 변수에 자동으로 IP를 저장해두고 사용
+- Windows에서 실행 중인 서버 프로그램(예: DB, 웹서버)이 127.0.0.1(Localhost)만 듣지 말고, 0.0.0.0(모든 인터페이스)을 리스닝하도록 설정 변경.
 
 
