@@ -5,4 +5,4 @@
 * [WSL2 Docker 연결 이슈](WSL2에서-Docker-Desktop-API-연결-문제)
 
 ### 📝 Dev Log
-* [MSW 도입 12/01](WSL2에서-Docker-Desktop-API-연결-문제)
+* [MSW 도입](WSL2에서-Docker-Desktop-API-연결-문제)
