@@ -121,6 +121,11 @@ wsl 터미널에서 밑의 명령어를 실행
 `netsh interface portproxy add v4tov4 listenport=포트 connectaddress=타겟IP ...`   
 잘 되는 것을 확인, 영구적인 설정
 
+
+### Mirrored, Socat, 포트 프록시 비교
+<img width="2144" height="700" alt="image" src="https://github.com/user-attachments/assets/6f4da20e-1130-4b17-a48f-ffe44844adc3" />
+
+
 #### 그 외 위의 issue에서 제시된 해결책들
 - /etc/resolv.conf 파일 안의 nameserver 옆에 적힌 IP 사용
 - wsl1으로 롤백
