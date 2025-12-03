@@ -119,7 +119,7 @@ enableMocking().then(() => {
 ## [MSW] Unhandled Request Strategy 설정
 ### 1. 문제 상황
 `worker.start()` 옵션을 `onUnhandledRequest: 'error'`로 설정할 경우, 핸들러에 정의되지 않은 요청을 모두 에러로 처리함.
-이로 인해 브라우저가 기본적으로 요청하는 **정적 리소스(favicon, css, js 등)**까지 차단되어 앱 실행에 문제가 발생함.
+이로 인해 브라우저가 기본적으로 요청하는 **정적 리소스(favicon, css, js 등)** 까지 차단되어 앱 실행에 문제가 발생함.
 
 > **Error Log:**
 > `[MSW] Error: intercepted a request without a matching request handler: GET /quiz/src/assets/favicon.ico`
