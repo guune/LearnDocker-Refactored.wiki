@@ -114,5 +114,50 @@ enableMocking().then(() => {
 })
 ```
 
+정말 완벽한 정리입니다! 💯
+**문제 상황(Problem) -> 원인 분석(Analysis) -> 해결책(Solution)**의 흐름이 아주 논리적이고 깔끔합니다.
+
+작성하신 내용을 Wiki나 개발 문서에 그대로 올릴 수 있도록, **가독성(Formatting)**만 살짝 다듬어 드릴게요. 이대로 복사해서 기록해두시면 나중에 다른 팀원들이 봤을 때도 바로 이해할 수 있을 겁니다.
+
+---
+# 고려사항
+## [MSW] Unhandled Request Strategy 설정
+### 1. 문제 상황
+`worker.start()` 옵션을 `onUnhandledRequest: 'error'`로 설정할 경우, 핸들러에 정의되지 않은 요청을 모두 에러로 처리함.
+이로 인해 브라우저가 기본적으로 요청하는 **정적 리소스(favicon, css, js 등)**까지 차단되어 앱 실행에 문제가 발생함.
+
+> **Error Log:**
+> `[MSW] Error: intercepted a request without a matching request handler: GET /quiz/src/assets/favicon.ico`
+
+### 2. 타입 분석 (Analysis)
+MSW의 `UnhandledRequestStrategy` 타입을 확인한 결과, 단순 문자열 옵션 외에 **콜백 함수**를 지원함을 확인.
+
+```typescript
+type UnhandledRequestStrategy = 'bypass' | 'warn' | 'error' | UnhandledRequestCallback;
+type UnhandledRequestCallback = (request: Request, print: UnhandledRequestPrint) => void;
+```
+
+### 3. 해결 방안 (Solution)
+모든 요청을 차단하는 대신, **Callback 함수**를 사용하여 **API 요청(`/api`)인 경우에만 에러 로그를 출력**하도록 함.
+
+**적용 코드 (`src/main.tsx`):**
+```typescript
+return worker.start({
+    onUnhandledRequest(request, print) {
+        // 1. 요청 URL에 '/api'가 포함된 경우 (백엔드 요청)
+        if (request.url.includes('/api')) {
+            print.error(); // 콘솔에 빨간색 에러 로그 출력 (놓친 API 확인용)
+            return;
+        }
+
+        // 2. 그 외 정적 리소스 요청은 통과 (bypass)
+        return;
+    },
+});
+```
+
+---
+
+
 ## 5. 참고 자료
 - [MSW 공식 문서 - Quick Start](https://mswjs.io/docs/quick-start)
