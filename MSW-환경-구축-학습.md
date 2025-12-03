@@ -114,11 +114,6 @@ enableMocking().then(() => {
 })
 ```
 
-정말 완벽한 정리입니다! 💯
-**문제 상황(Problem) -> 원인 분석(Analysis) -> 해결책(Solution)**의 흐름이 아주 논리적이고 깔끔합니다.
-
-작성하신 내용을 Wiki나 개발 문서에 그대로 올릴 수 있도록, **가독성(Formatting)**만 살짝 다듬어 드릴게요. 이대로 복사해서 기록해두시면 나중에 다른 팀원들이 봤을 때도 바로 이해할 수 있을 겁니다.
-
 ---
 # 고려사항
 ## [MSW] Unhandled Request Strategy 설정
