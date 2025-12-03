@@ -8,7 +8,7 @@ MSW는 네트워크 요청을 가로채서 모의 응답(Mock Response)을 보�
 npm i msw --save-dev
 ```
 
-## 3. 공통: 요청 핸들러 정의 (Handlers)
+## 3. 공통: 요청 핸들러 정의
 REST API나 GraphQL 요청을 가로채고 응답을 정의하는 곳. 이 핸들러들은 브라우저와 테스트 환경에서 **공유됨**.
 
 ```typescript
@@ -129,7 +129,7 @@ enableMocking().then(() => {
 > **Error Log:**
 > `[MSW] Error: intercepted a request without a matching request handler: GET /quiz/src/assets/favicon.ico`
 
-### 2. 타입 분석 (Analysis)
+### 2. 타입 분석
 MSW의 `UnhandledRequestStrategy` 타입을 확인한 결과, 단순 문자열 옵션 외에 **콜백 함수**를 지원함을 확인.
 
 ```typescript
@@ -137,7 +137,7 @@ type UnhandledRequestStrategy = 'bypass' | 'warn' | 'error' | UnhandledRequestCa
 type UnhandledRequestCallback = (request: Request, print: UnhandledRequestPrint) => void;
 ```
 
-### 3. 해결 방안 (Solution)
+### 3. 해결 방안
 모든 요청을 차단하는 대신, **Callback 함수**를 사용하여 **API 요청(`/api`)인 경우에만 에러 로그를 출력**하도록 함.
 
 **적용 코드 (`src/main.tsx`):**
