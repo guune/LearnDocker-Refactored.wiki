@@ -116,7 +116,7 @@ enableMocking().then(() => {
 
 ---
 # 고려사항
-## [MSW] Unhandled Request Strategy 설정
+## 1. [MSW] Unhandled Request Strategy 설정
 ### 1. 문제 상황
 `worker.start()` 옵션을 `onUnhandledRequest: 'error'`로 설정할 경우, 핸들러에 정의되지 않은 요청을 모두 에러로 처리함.
 이로 인해 브라우저가 기본적으로 요청하는 **정적 리소스(favicon, css, js 등)** 까지 차단되어 앱 실행에 문제가 발생함.
@@ -135,8 +135,8 @@ type UnhandledRequestCallback = (request: Request, print: UnhandledRequestPrint)
 ### 3. 해결 방안
 모든 요청을 차단하는 대신, **Callback 함수**를 사용하여 **API 요청(`/api`)인 경우에만 에러 로그를 출력**하도록 함.
 
-**적용 코드 (`src/main.tsx`):**
-```typescript
+**적용 코드 (`src/main.tsx`):**   
+```ts
 return worker.start({
     onUnhandledRequest(request, print) {
         // 1. 요청 URL에 '/api'가 포함된 경우 (백엔드 요청)
@@ -149,6 +149,93 @@ return worker.start({
         return;
     },
 });
+```
+## 2. 백엔드 로직 재구현 vs 상태 시퀀스
+### 초기 접근: 복잡한 재구현
+```ts
+class MockDockerState {
+  addImage(name: string) { /* 로직 */ }
+  createContainer(imageName: string) { /* 로직 */ }
+  removeImage(id: string) { 
+    // 컨테이너 확인, 검증 등...
+  }
+}
+
+function parseDockerCommand(command: string) {
+  // 모든 명령어 파싱...
+}
+```
+
+문제점:
+- Single Source of Truth 위반 (백엔드 변경시 동기화 필요)
+- 과도한 복잡도
+- 보안 문제 (클라이언트에 로직 노출)
+- 잘못된 피드백 (MSW 버그 → 개발 혼란)
+
+### 최종 해결: 상태 시퀀스
+```ts
+export const VISUALIZATION_SEQUENCE: StateSnapshot[] = [
+  { images: [], containers: [] },                    // 초기
+  { images: [hello-world], containers: [] },         // Quiz 1
+  { images: [hello-world], containers: [] },         // Quiz 2
+  { images: [], containers: [] },                    // Quiz 3
+  { images: [hello-world], containers: [c1] },       // Quiz 4
+  // ...
+];
+
+// 사용
+getCurrentState() {
+  return VISUALIZATION_SEQUENCE[completedQuizNumber];
+}
+```
+장점:
+
+- 선언적 정의 → 버그 적음
+- 백엔드 독립적
+- 유지보수 쉬움
+
+## 3. 명령어와 퀴즈 연결 문제
+```ts
+POST /api/sandbox/command
+Body: { command: "docker pull hello-world" }
+
+
+// 🤔 이 명령어가 어느 퀴즈를 위한 건지 알 수 없음!
+```
+
+### 시도 1: 명령어로 퀴즈 추론
+```ts
+if (command.includes('pull')) return QUIZ_1_OUTPUT;
+
+// 문제: 같은 명령어 여러 퀴즈에서 사용 → 구분 불가
+```
+
+### 시도 2: 명령어 실행 = 퀴즈 완료
+```ts
+http.post('/api/sandbox/command', () => {
+  mockDindState.executeCommand(); // 무조건 증가
+});
+
+// 문제: 명령어 10번 실행 → 계속 증가
+```
+
+### 최종 해결: currentWorkingQuiz 추적
+```ts
+// Quiz 페이지 진입시
+GET /api/quiz/:id → setCurrentWorkingQuiz(quizId)
+
+// 명령어 실행시
+executeCommand() {
+  // 1. 이미 완료한 퀴즈 막기
+  if (currentWorkingQuiz <= completedQuizNumber) return;
+  
+  // 2. 퀴즈당 1회만 실행
+  if (hasExecutedCommand) return;
+  
+  // 3. 상태 변경
+  completedQuizNumber++;
+  hasExecutedCommand = true;
+}
 ```
 
 ---
